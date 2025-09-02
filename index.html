@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Examen Final · Curso de Polygel</title>
+<style>
+:root{
+  /* Paleta clara en rosa vieja */
+  --bg:#fdf7f8;
+  --bg-grad-1:#fef9fa;
+  --bg-grad-2:#fbeef1;
+  --panel:#fffafc;
+  --accent:#e7a2b0;
+  --accent-2:#d98a9c;
+  --gold:#bfa03a;
+  --muted:#6b4f57;
+  --text:#2a1b1f;
+  --line:#d8c4ca;
+  --red:#d62828;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,sans-serif;
+  background:radial-gradient(1200px 800px at 10% -10%,var(--bg-grad-1) 0%,var(--bg) 55%,var(--bg-grad-2) 100%), var(--bg);
+  color:var(--text);
+} 
+.wrap{max-width:960px;margin:40px auto;padding:24px}
+.card{
+  background:linear-gradient(180deg,#fff9fb, #fef3f6);
+  border:1px solid var(--line);
+  border-radius:18px;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+  overflow:hidden
+}
+header{padding:28px 28px 8px}
+header h1{margin:0;font-size:28px;letter-spacing:.3px;color:var(--gold)}
+header p{margin:10px 0 0;color:var(--muted);line-height:1.6}
+.body{padding:16px 24px 24px}
+
+.grid{display:grid;gap:16px}
+@media (min-width:800px){.grid{grid-template-columns:1fr}}
+
+fieldset{border:1px solid var(--line);padding:16px;border-radius:14px;margin-bottom:16px;background:var(--panel)}
+legend{padding:0 8px;color:var(--accent)}
+
+label{display:block;margin-bottom:10px}
+
+input[type="text"], input[type="email"], .btn{
+  width:100%;
+  padding:12px 14px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:#ffffff;
+  color:var(--text);
+}
+input[type="text"]:focus, input[type="email"]:focus{
+  border-color:var(--gold); outline:none; box-shadow:0 0 0 2px rgba(191,160,58,.25)
+}
+input[type="text"]:focus-visible, input[type="email"]:focus-visible{
+  border-color:var(--gold); outline:none; box-shadow:0 0 0 2px rgba(191,160,58,.25)
+}
+
+/* Radios/checkbox dorados */
+input[type="radio"], input[type="checkbox"]{accent-color: var(--gold);} 
+
+.q{
+  padding:14px 14px 10px;
+  border:1px dashed var(--line);
+  border-radius:12px;
+  margin:12px 0;
+  background:#fffdfd
+}
+.q h3{margin:0 0 10px;font-size:18px}
+.opt{display:flex;align-items:center;gap:10px;margin:8px 0}
+
+/* Resalta el texto de la opción seleccionada en dorado */
+.opt input:checked + span{color:var(--gold)}
+
+.badge{
+  display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;margin-left:8px
+}
+.ok{background:rgba(191,160,58,.15); border:1px solid rgba(191,160,58,.45); color:var(--gold)}
+.bad{background:rgba(214,40,40,.12); border:1px solid rgba(214,40,40,.45); color:var(--red)}
+.hidden{display:none !important}
+
+.btn{cursor:pointer;font-weight:600;transition:transform .06s ease, box-shadow .2s ease}
+.btn:hover{transform:translateY(-1px)}
+.primary{
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  border:0;color:#fff; box-shadow:0 6px 16px rgba(217,138,156,.25)
+}
+.primary:disabled{opacity:.6}
+.ghost{
+  background:#f7e9ee;color:var(--text);border:1px solid var(--line)
+}
+.pill{font-size:12px;border:1px solid var(--line);padding:6px 10px;border-radius:999px;color:var(--muted);background:#fff}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.notice{padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:#fff5f7;color:var(--muted)}
+
+#scoreBox{margin-top:10px}
+.stack{display:flex;flex-direction:column;gap:10px}
+
+/* Responsivo adicional */
+@media (max-width:560px){
+  header h1{font-size:22px}
+  .wrap{padding:16px}
+  .actions .btn{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <header>
+      <h1>Examen Final · Curso de Polygel</h1>
+      <p><strong>¿Cómo funciona?</strong> Completa tus datos y responde. Con el botón <em>Verificar respuestas</em> podrás ver cuáles marcaste bien o mal y tendrás <strong>3 oportunidades</strong> para corregir. Puedes enviar cuando quieras; si aún estás suspenso y te quedan intentos, el sistema te avisará antes de enviar.</p>
+    </header>
+    <div class="body grid">
+      <section>
+        <form id="examForm" class="stack" novalidate>
+          <fieldset>
+            <legend>Datos del alumno</legend>
+            <label>Nombre completo *
+              <input id="studentName" name="studentName" type="text" required placeholder="Nombre y apellidos" />
+            </label>
+            <label>Correo electrónico *
+              <input id="studentEmail" name="studentEmail" type="email" required placeholder="tucorreo@ejemplo.com" />
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>Preguntas</legend>
+            <div id="questions"></div>
+          </fieldset>
+          <div class="actions">
+            <button type="button" id="verifyBtn" class="btn ghost">Verificar respuestas</button>
+            <button type="button" id="sendBtn" class="btn primary">Enviar respuestas</button>
+            <span id="attemptsTag" class="pill">Intentos usados: 0 / 3</span>
+            <span id="resultTag" class="pill">Estado: pendiente</span>
+          </div>
+        </form>
+        <div id="scoreBox" class="notice">
+          Correctas: <strong id="okCount">0</strong> · Incorrectas: <strong id="badCount">0</strong>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<dialog id="statusDialog">
+  <form method="dialog" class="stack" style="padding:18px 16px 14px;min-width:320px">
+    <div class="title" id="dlgTitle" style="font-weight:700;font-size:20px">Resultado</div>
+    <div class="desc" id="dlgDesc">—</div>
+    <div class="actions" style="justify-content:flex-end">
+      <button class="btn ghost">Cerrar</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const MAKE_WEBHOOK_URL = "https://n8n.srv985011.hstgr.cloud/webhook/examen-polygel";
+
+/* =========================
+   PREGUNTAS (con ✅ al final)
+   ========================= */
+const QUIZ = [
+  {
+    id:"q1",
+    text:"Marca la ventaja del polygel y la diferencia con el acrílico.",
+    options:[
+      "El polygel no tiene olor, es más ligero y cómodo para la clienta. Se diferencian en que se cura en lámpara y el acrílico al aire libre. ✅",
+      "El polygel tiene más tiempo de aplicación debido al curado en lámpara, es más pesado y difícil de moldear.",
+      "El acrílico se cura en lámpara y el polygel al aire libre, es más flexible que el polygel."
+    ]
+  },
+  {
+    id:"q2",
+    text:"Seleccione cuál es la importancia de conocer la anatomía de la uña.",
+    options:[
+      "Conocer la anatomía ayuda ampliar el conocimiento pero no se pone en práctica porque no tiene relevancia para la manicura.",
+      "Conocer la anatomía permite identificar el color natural de la uña.",
+      "Ayuda a trabajar de forma segura, evitar daños y preparar correctamente la uña para que el producto se adhiera. ✅"
+    ]
+  },
+  {
+    id:"q3",
+    text:"¿Qué parte debe prepararse bien para evitar el desprendimiento?",
+    options:[
+      "El perigio y resto de cutícula adherida a la placa de la uña. ✅",
+      "Borde libre y la piel del dedo",
+      "La matriz de la uña"
+    ]
+  },
+  {
+    id:"q4",
+    text:"Marque las que consideras señales visibles de alergia o dermatitis por contacto.",
+    options:[
+      "Aumento del grosor de la uña y cambio de color del esmalte aplicado",
+      "Enrojecimiento alrededor de la uña, picazón o ardor en la piel cercana y aparición de pequeñas ampollas. ✅",
+      "La piel alrededor de la uña se vuelve más suave y lisa."
+    ]
+  },
+  {
+    id:"q5",
+    text:"Selecciona la opción que explica la diferencia entre el deshidratado y el primer, y cuándo se usa cada uno.",
+    options:[
+      "El deshidratador elimina la humedad y aceites naturales de la uña y el primer crea una capa de adherencia entre la uña y el producto. Primero se aplica el deshidratador. Después el primer, antes de colocar la base de gel o el Polygel. ✅",
+      "El primer se usa solo en uñas acrílicas. Ambos productos son lo mismo y se aplican al mismo tiempo para acelerar el proceso.",
+      "El deshidratador endurece el polygel y el primer elimina el brillo de la uña. Se aplican en cualquier orden."
+    ]
+  },
+  {
+    id:"q6",
+    text:"Selecciona el orden de pasos para preparar la uña natural.",
+    options:[
+      `1 - Retirar y limpiar la cutícula/perigio.
+2 - Limar suavemente la superficie de la uña natural para retirar el brillo.
+3 - Limpiar con alcohol o limpiador para eliminar polvo y grasa.
+4 - Preparar la uña natural, aplicar deshidratador, aplicar primer y aplicar base de gel, antes de colocar el Polygel. ✅`,
+      `1 - Aplicar esmalte, limar la uña, aplicar deshidratador.
+2 - Limpiar con alcohol, aplicar base de gel y luego deshidratador.
+3 - Aplicar base de gel, limar la uña, limpiar con alcohol.`,
+      `1 - Limar la uña, aplicar deshidratador.
+2 - Limpiar con alcohol, aplicar base de gel y luego deshidratador.
+3 - Aplicar base de gel, limar la uña, limpiar con alcohol.
+4 - Aplicar esmalte`
+    ]
+  },
+  {
+    id:"q7",
+    text:"Marque qué opciones nunca se deben hacer en un servicio de uñas para evitar contaminación y desprendimiento.",
+    options:[
+      "No tocar la uña preparada con los dedos después de limpiarla y no aplicar producto sobre piel, cutícula o perigio. ✅",
+      "Usar cualquier producto y no saber los gustos de la clienta, atenderla como desee yo.",
+      "Usar un pincel limpio para aplicar el producto. Usar guantes durante el servicio."
+    ]
+  }
+];
+
+/* ===== utilidades para marcas y múltiple ===== */
+function parseOptions(rawOptions){
+  const markRe = /\s*(✅|\(correcta\))\s*$/i;
+  return rawOptions.map(o=>{
+    const correct = markRe.test(o);
+    const text = o.replace(markRe,'').trim();
+    return { text, correct };
+  });
+}
+function isMulti(q){
+  const correctCount = q._optionsParsed.filter(o=>o.correct).length;
+  return correctCount > 1;
+}
+
+/* Fisher–Yates (por si algún día quieres barajar) */
+function shuffleInPlace(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+}
+
+/* ===== cache de UI ===== */
+let attempts = 0; // máx 3
+const form = document.getElementById('examForm');
+const questionsDiv = document.getElementById('questions');
+const verifyBtn = document.getElementById('verifyBtn');
+const sendBtn = document.getElementById('sendBtn');
+const attemptsTag = document.getElementById('attemptsTag');
+const resultTag = document.getElementById('resultTag');
+const okCountEl = document.getElementById('okCount');
+const badCountEl = document.getElementById('badCount');
+const statusDialog = document.getElementById('statusDialog');
+const dlgTitle = document.getElementById('dlgTitle');
+const dlgDesc = document.getElementById('dlgDesc');
+
+/* ===== render dinámico ===== */
+function renderQuestions(){
+  const frag = document.createDocumentFragment();
+
+  // shuffleInPlace(QUIZ); // (opcional) barajar preguntas
+
+  QUIZ.forEach((q, idx) => {
+    q._optionsParsed = parseOptions(q.options);
+    // shuffleInPlace(q._optionsParsed); // (opcional) barajar opciones
+
+    const wrap = document.createElement('div');
+    wrap.className = 'q';
+    wrap.id = 'wrap_' + q.id;
+
+    const multiple = isMulti(q);
+    const inputType = multiple ? 'checkbox' : 'radio';
+
+    let opts = '';
+    q._optionsParsed.forEach((opt, i) => {
+      const id = q.id + '_' + i;
+      opts += `
+<label class="opt" for="${id}">
+  <input type="${inputType}" name="${q.id}${multiple ? '[]':''}" id="${id}" value="${i}">
+  <span>${opt.text.replace(/\n/g,'<br>')}</span>
+  <span class="badge hidden" data-badge></span>
+</label>`;
+    });
+
+    wrap.innerHTML = `<h3>${idx+1}. ${q.text}</h3>${opts}`;
+    frag.appendChild(wrap);
+  });
+  questionsDiv.appendChild(frag);
+}
+renderQuestions();
+
+/* ===== helpers ===== */
+function showDialog(title, desc){
+  dlgTitle.textContent = title;
+  dlgDesc.innerHTML = desc;
+  statusDialog.showModal();
+}
+function requireIdentity(){
+  const name = document.getElementById('studentName');
+  const email = document.getElementById('studentEmail');
+  if(!name.value.trim()) { name.focus(); return false; }
+  if(!email.value.trim() || email.value.indexOf('@')===-1 || email.value.indexOf('.')===-1) { email.focus(); return false; }
+  return {name:name.value.trim(), email:email.value.trim()};
+}
+
+/* ===== corrección + contador ===== */
+function grade(){
+  let ok = 0, bad = 0;
+
+  // reset badges
+  QUIZ.forEach((q) => {
+    const wrap = document.getElementById('wrap_'+q.id);
+    wrap.querySelectorAll('[data-badge]').forEach(b=>{
+      b.classList.add('hidden');
+      b.classList.remove('ok','bad');
+      b.textContent='';
+    });
+  });
+
+  // calcular
+  QUIZ.forEach((q) => {
+    const wrap = document.getElementById('wrap_'+q.id);
+    const multiple = isMulti(q);
+
+    const inputs = multiple
+      ? wrap.querySelectorAll(`input[name="${q.id}[]"]:checked`)
+      : wrap.querySelectorAll(`input[name="${q.id}"]:checked`);
+
+    if(inputs.length === 0) return;
+
+    const chosenIdx = [...inputs].map(inp=>parseInt(inp.value,10));
+    const correctIdx = q._optionsParsed
+      .map((o, i)=> o.correct ? i : -1)
+      .filter(i=>i>=0);
+
+    let isCorrect = false;
+    if(multiple){
+      // coincide exactamente el conjunto
+      const a = chosenIdx.slice().sort().join(',');
+      const b = correctIdx.slice().sort().join(',');
+      isCorrect = (a === b);
+    }else{
+      isCorrect = chosenIdx.length===1 && correctIdx.includes(chosenIdx[0]);
+    }
+
+    if(isCorrect) ok++; else bad++;
+
+    // badges en cada opción marcada
+    chosenIdx.forEach(i=>{
+      const id = q.id + '_' + i;
+      const badge = wrap.querySelector(`label[for="${id}"] [data-badge]`);
+      if(badge){
+        badge.textContent = isCorrect ? 'Correcta' : 'Incorrecta';
+        badge.classList.add(isCorrect ? 'ok' : 'bad');
+        badge.classList.remove(isCorrect ? 'bad' : 'ok', 'hidden');
+      }
+    });
+  });
+
+  okCountEl.textContent = ok;
+  badCountEl.textContent = bad;
+  const passes = ok >= (bad + 1);
+  resultTag.textContent = 'Estado: ' + (passes ? 'APROBADO (provisional)' : 'PENDIENTE');
+  return {ok,bad,passes};
+}
+
+/* ===== eventos ===== */
+verifyBtn.addEventListener('click', () => {
+  const idOk = requireIdentity();
+  if(!idOk){ showDialog('Datos incompletos', 'Ingresa tu nombre y correo para verificar.'); return; }
+
+  const r = grade();
+  attempts++;
+  attemptsTag.textContent = 'Intentos usados: ' + attempts + ' / 3';
+  if(attempts >= 3){ verifyBtn.disabled = true; }
+
+  const title = r.passes ? '¡Aprobado!' : 'Resultado de verificación';
+  const detail = 'Correctas: '+r.ok+' · Incorrectas: '+r.bad+'<br>Intentos usados: '+attempts;
+  showDialog(title, detail);
+});
+
+sendBtn.addEventListener('click', async () => {
+  const idOk = requireIdentity();
+  if(!idOk){ showDialog('Datos incompletos', 'Ingresa tu nombre y correo antes de enviar.'); return; }
+
+  const r = grade();
+  if(!r.passes && attempts < 3){
+    const proceed = confirm('Aún estás SUSPENSO y te quedan intentos. Si envías ahora se registrará como DESAPROBADO. ¿Deseas enviar de todos modos?');
+    if(!proceed) return;
+  }
+
+  const fd = new FormData();
+  fd.append('studentName', idOk.name);
+  fd.append('studentEmail', idOk.email);
+  fd.append('name', idOk.name);
+  fd.append('email', idOk.email);
+
+  fd.append('attemptsUsed', String(attempts));
+  fd.append('score_ok', String(r.ok));
+  fd.append('score_bad', String(r.bad));
+  fd.append('passed', String(r.passes));
+  fd.append('qualification', r.passes ? 'APROBADO' : 'DESAPROBADO');
+  fd.append('submittedAt', new Date().toISOString());
+
+  const mirror = {
+    studentName: idOk.name,
+    studentEmail: idOk.email,
+    attemptsUsed: attempts,
+    score_ok: r.ok,
+    score_bad: r.bad,
+    passed: r.passes,
+    qualification: r.passes ? 'APROBADO' : 'DESAPROBADO',
+    submittedAt: new Date().toISOString()
+  };
+  fd.append('__json_mirror__', JSON.stringify(mirror));
+
+  // Detalle por pregunta (ahora soporta radio/checkbox)
+  QUIZ.forEach((q, i) => {
+    const wrap = document.getElementById('wrap_'+q.id);
+    const multiple = isMulti(q);
+    const inputs = multiple
+      ? wrap.querySelectorAll(`input[name="${q.id}[]"]:checked`)
+      : wrap.querySelectorAll(`input[name="${q.id}"]:checked`);
+    const selected = [...inputs].map(inp=>parseInt(inp.value,10));
+    const correctIdx = q._optionsParsed
+      .map((o, idx)=> o.correct ? idx : -1)
+      .filter(idx=>idx>=0);
+
+    let isCorrect = false;
+    if(multiple){
+      const a = selected.slice().sort().join(',');
+      const b = correctIdx.slice().sort().join(',');
+      isCorrect = (a === b);
+    }else{
+      isCorrect = selected.length===1 && correctIdx.includes(selected[0]);
+    }
+
+    fd.append('q'+(i+1)+'_question', q.text);
+    fd.append('q'+(i+1)+'_selectedIndices', JSON.stringify(selected));
+    fd.append('q'+(i+1)+'_selectedTexts', JSON.stringify(selected.map(idx=>q._optionsParsed[idx]?.text)));
+    fd.append('q'+(i+1)+'_isCorrect', String(isCorrect));
+  });
+
+  const oldText = sendBtn.textContent; sendBtn.disabled = true; sendBtn.textContent = 'Enviando…';
+  try{
+    const res = await fetch(MAKE_WEBHOOK_URL, { method: 'POST', body: fd });
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    showDialog(
+      '¡Felicidades, '+idOk.name+'!',
+      '¡Felicidades!<br><br>Has completado la prueba final escrita de nuestro curso de Polygel.<br>Solo te falta el examen práctico para obtener tu Certificado de Participación con tu <br>número secreto.<br>Recuerda que este es solo el inicio: sigue practicando, participando en la comunidad y <br>perfeccionando tu técnica.'
+    );
+    resultTag.textContent = 'Estado: ' + (r.passes ? 'APROBADO' : 'DESAPROBADO');
+  }catch(e){
+    console.error(e);
+    showDialog('Error al enviar','No pudimos enviar tus respuestas. Intenta nuevamente o contacta a soporte.');
+    sendBtn.disabled = false; sendBtn.textContent = oldText; return;
+  }
+  sendBtn.disabled = false; sendBtn.textContent = oldText;
+});
+</script>
+</body>
+</html>
